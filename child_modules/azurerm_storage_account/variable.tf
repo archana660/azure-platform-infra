@@ -1,0 +1,3 @@
+variable "c_stg" {
+  
+}
