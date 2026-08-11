@@ -1,5 +1,4 @@
 resource "azurerm_application_gateway" "prod_appgw" {
-
   for_each = var.c_appgw
 
   name                = each.value.appgw_name
@@ -13,35 +12,26 @@ resource "azurerm_application_gateway" "prod_appgw" {
   }
 
   gateway_ip_configuration {
-
     name      = "appgw-ip-config"
-
-    subnet_id = data.azurerm_subnet.appgw_subnet[each.key].id
+    subnet_id = var.subnet_ids[each.value.subnet_name]
   }
 
   frontend_ip_configuration {
-
     name                 = each.value.frontend_ip_configuration_name
-    public_ip_address_id = data.azurerm_public_ip.appgw_pip[each.key].id
+    public_ip_address_id = var.public_ip_ids[each.value.pip_name]
   }
 
   frontend_port {
-
     name = "frontend-port-80"
     port = each.value.frontend_port
   }
 
   backend_address_pool {
-
-    name = each.value.backend_pool_name
-
-    ip_addresses = [
-      "10.0.1.10"
-    ]
+    name         = each.value.backend_pool_name
+    ip_addresses = try(each.value.backend_ip_addresses, ["10.0.1.10"])
   }
 
   backend_http_settings {
-
     name                  = each.value.http_setting_name
     cookie_based_affinity = "Disabled"
     port                  = each.value.backend_port
@@ -50,7 +40,6 @@ resource "azurerm_application_gateway" "prod_appgw" {
   }
 
   http_listener {
-
     name                           = each.value.listener_name
     frontend_ip_configuration_name = each.value.frontend_ip_configuration_name
     frontend_port_name             = "frontend-port-80"
@@ -58,7 +47,6 @@ resource "azurerm_application_gateway" "prod_appgw" {
   }
 
   request_routing_rule {
-
     name                       = each.value.routing_rule_name
     priority                   = 100
     rule_type                  = "Basic"
@@ -66,9 +54,4 @@ resource "azurerm_application_gateway" "prod_appgw" {
     backend_address_pool_name  = each.value.backend_pool_name
     backend_http_settings_name = each.value.http_setting_name
   }
-
-  depends_on = [
-    data.azurerm_subnet.appgw_subnet,
-    data.azurerm_public_ip.appgw_pip
-  ]
 }

@@ -1,5 +1,4 @@
 resource "azurerm_linux_virtual_machine" "linux_vm" {
-
   for_each = var.c_linux_vm
 
   name                = each.value.vm_name
@@ -13,7 +12,7 @@ resource "azurerm_linux_virtual_machine" "linux_vm" {
   disable_password_authentication = false
 
   network_interface_ids = [
-    data.azurerm_network_interface.linux_nic[each.key].id
+    var.nic_ids[each.value.nic_name]
   ]
 
   os_disk {
@@ -22,13 +21,9 @@ resource "azurerm_linux_virtual_machine" "linux_vm" {
   }
 
   source_image_reference {
-
     publisher = "Canonical"
     offer     = "ubuntu-24_04-lts"
     sku       = "server"
     version   = "latest"
-
   }
-
-  
 }

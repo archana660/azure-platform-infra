@@ -5,7 +5,7 @@
 # }
 
 resource "azurerm_lb" "prod_lb" {
-    for_each = var.c_lb
+  for_each            = var.c_lb
   name                = each.value.lb_name
   location            = each.value.location
   resource_group_name = each.value.resource_group
